@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local secrets
+.env
+.env.local
+
+# Generated coloring pages + gallery index
+data/
+
+# OS / editor noise
+.DS_Store
+*.log
+.vite/
+coverage/
+logs/

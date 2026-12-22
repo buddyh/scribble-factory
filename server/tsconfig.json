@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["node"],
+    // Node runs the TypeScript sources directly in dev (type stripping), which
+    // requires literal `.ts` specifiers; `rewriteRelativeImportExtensions` turns
+    // those into `.js` on build so one module graph serves both.
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.test.ts"]
+}

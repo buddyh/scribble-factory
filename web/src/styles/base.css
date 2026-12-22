@@ -1,0 +1,216 @@
+/* Base layer, print rules, and the handful of composite classes named in DESIGN.md. */
+
+@layer base {
+  * {
+    min-width: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-desk);
+    color: var(--color-on-desk);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    /* Paper grain: a single tiny SVG turbulence tile, no image request. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)' opacity='0.035'/%3E%3C/svg%3E");
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* One focus treatment everywhere, visible on both paper and desk. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-accent-wash);
+    color: var(--color-accent-deep);
+  }
+}
+
+@layer components {
+  /*
+   * Signature surface: the sheet of paper everything happens on. The grain has
+   * to sit on the sheet, not just on the desk beneath it — that texture is what
+   * separates real paper stock from a rounded white card.
+   */
+  .sheet {
+    background-color: var(--color-paper);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23p)' opacity='0.022'/%3E%3C/svg%3E");
+    color: var(--color-ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sheet);
+  }
+
+  /*
+   * The tilt from DESIGN.md's paper metaphor, applied to stacked thumbnails
+   * rather than to the main sheet: on the sheet it would skew a text input the
+   * user is typing into, but on a pile of finished pages it is exactly right.
+   */
+  .paper-tilt:nth-child(3n + 1) {
+    transform: rotate(-0.9deg);
+  }
+
+  .paper-tilt:nth-child(3n + 2) {
+    transform: rotate(0.7deg);
+  }
+
+  .paper-tilt:nth-child(3n + 3) {
+    transform: rotate(-0.35deg);
+  }
+
+  .paper-tilt {
+    transition: transform 160ms var(--ease-out-soft);
+  }
+
+  .paper-tilt:hover,
+  .paper-tilt:focus-within {
+    transform: rotate(0deg) translateY(-3px);
+  }
+
+  /*
+   * A recessed band on the desk. Without it every zone of the page sits at the
+   * identical value and the layout reads as one flat plane, which is the exact
+   * flatness DESIGN.md's second surface token exists to prevent.
+   */
+  .desk-well {
+    background-color: var(--color-desk-deep);
+    box-shadow:
+      inset 0 6px 14px oklch(0.3 0.03 60 / 0.09),
+      inset 0 -1px 0 oklch(0.3 0.03 60 / 0.06);
+  }
+
+  /* The uppercase mono eyebrow from DESIGN.md section 3. */
+  .eyebrow {
+    font-family: var(--font-micro);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* Press-depth: the solid offset collapses under the finger. */
+  .pressable {
+    box-shadow: var(--shadow-press);
+    transition:
+      transform 140ms var(--ease-out-soft),
+      box-shadow 140ms var(--ease-out-soft);
+  }
+
+  .pressable:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 var(--color-accent-deep);
+  }
+
+  /*
+   * Secondary controls. This exists as a class rather than an inline style
+   * because an inline box-shadow outranks the :active rule, which left every
+   * quiet button sinking 3px while its shadow stayed put.
+   */
+  .pressable-quiet {
+    box-shadow: var(--shadow-press-quiet);
+  }
+
+  .pressable-quiet:active:not(:disabled) {
+    box-shadow: 0 0 0 var(--color-ink-faint);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * Printing is a first-class output (DESIGN.md section 6): the desk, every
+ * control and the gallery are removed, and the sheet's artwork prints alone on
+ * one portrait Letter page.
+ */
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    background-image: none !important;
+    color: #000;
+  }
+
+  [data-print='hide'] {
+    display: none !important;
+  }
+
+  /* The sheet's wrapper still carries the desk's gutter and max width, which
+     would inset the artwork on top of the @page margin. */
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  [data-print='sheet'] {
+    position: static !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  [data-print='art'] {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 100vh;
+    object-fit: contain;
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

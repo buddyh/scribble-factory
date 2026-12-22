@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Scribble Factory">
+  <!--
+    Rotation is baked into the coordinates rather than applied with a transform:
+    some rasterisers (and the tools that generate the touch icon) mishandle a
+    transform on a group, and this has to render identically everywhere.
+  -->
+  <rect width="64" height="64" rx="14" fill="#f7f0e4" />
+
+  <!-- The line the crayon just drew. -->
+  <path
+    d="M9 50c6-6 12 2 18-2s11 4 17-2"
+    fill="none"
+    stroke="#2a231b"
+    stroke-width="4.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Crayon body, tilted about 32 degrees. -->
+  <path d="M19.4 33 33.2 11 46.8 19.4 33 41.4Z" fill="#e14a30" />
+  <!-- Paper band. -->
+  <path d="M29 17.8 42.6 26.2" stroke="#2a231b" stroke-width="3" stroke-linecap="round" />
+  <!-- Waxy tip. -->
+  <path d="M19.4 33 33 41.4 22 44Z" fill="#f2b23c" />
+  <path
+    d="M19.4 33 33.2 11 46.8 19.4 33 41.4Z"
+    fill="none"
+    stroke="#2a231b"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+</svg>
