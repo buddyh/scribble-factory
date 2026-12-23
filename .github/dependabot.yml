@@ -14,8 +14,11 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+        # sharp is 0.x, so a "minor" release can break the image pipeline.
+        # Give it its own PR.
+        exclude-patterns: ["sharp"]
     ignore:
-      # Node is pinned to 24 (.nvmrc, engines); keep its types on 24 too.
+      # Bump @types/node majors by hand, together with the Node version.
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
 
@@ -29,3 +32,4 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        update-types: [minor, patch]
