@@ -1,0 +1,35 @@
+version: 2
+updates:
+  # The root lockfile covers both workspaces (server and web).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Wait a week before proposing a new release, so a bad publish is
+    # usually caught and pulled before it reaches us.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+        # sharp is 0.x, so a "minor" release can break the image pipeline.
+        # Give it its own PR.
+        exclude-patterns: ["sharp"]
+    ignore:
+      # Bump @types/node majors by hand, together with the Node version.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
